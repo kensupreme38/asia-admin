@@ -1,5 +1,5 @@
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { getSession } from "@/lib/auth/session";
 import { redirect } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,7 +11,7 @@ export default async function DashboardPage() {
   if (!session) {
     redirect('/login');
   }
-  const supabase = await createClient();
+  const supabase = createAdminClient() || await createClient();
 
   // Fetch counts for each entity
   const [usersResult, employeesResult, djsResult] = await Promise.all([

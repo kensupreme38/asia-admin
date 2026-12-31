@@ -1,10 +1,19 @@
 import { UserTable } from "@/components/dashboard/tables/user-table";
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
 import type { User } from "@/lib/types";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, createAdminClient } from "@/lib/supabase/server";
+import { getSession } from "@/lib/auth/session";
+import { redirect } from "next/navigation";
+
+export const dynamic = "force-dynamic";
 
 export default async function UsersPage() {
-    const supabase = await createClient();
+    const session = await getSession();
+    if (!session) {
+        redirect('/login');
+    }
+
+    const supabase = createAdminClient() || await createClient();
     
     // Fetch first page from 'admin_users' table
     const { data: usersData, error, count } = await supabase
