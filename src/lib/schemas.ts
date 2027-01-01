@@ -58,7 +58,8 @@ export const venueSchema = z.object({
   main_image_url: z.string().url({ message: "Please enter a valid image URL." }).optional().or(z.literal("")),
   logo_url: z.string().url({ message: "Please enter a valid logo URL." }).optional().or(z.literal("")).nullable(),
   images: z.string().optional().or(z.literal("")),
-  map_embed_url: z.string().optional().or(z.literal("")),
+  // DB stores NULL for venues without a map embed; the edit form loads it as null.
+  map_embed_url: z.string().nullable().optional().or(z.literal("")),
   category: z.string().min(1, { message: "Category is required." }),
   address: z.string().optional().or(z.literal("")),
   price: z.string().optional().or(z.literal("")),
