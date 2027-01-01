@@ -14,6 +14,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { MarkdownDescriptionField } from "@/components/dashboard/markdown-description-field";
+import { LogoUrlField } from "@/components/dashboard/logo-url-field";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
@@ -59,6 +60,7 @@ const venueFormFields: FormFieldConfig<Venue>[] = [
   { name: "address", label: "Address", type: "text", placeholder: "District 1, HCMC" },
   { name: "price", label: "Price", type: "text", placeholder: "800k - 1.2m" },
   { name: "main_image_url", label: "Main Image URL", type: "text", placeholder: "https://..." },
+  { name: "logo_url", label: "Logo (upload or URL, optional)", type: "text", placeholder: "https://..." },
   { name: "images", label: "Images (one URL per line)", type: "text", placeholder: "https://img1.jpg\nhttps://img2.jpg" } as any,
   { name: "map_embed_url", label: "Map Embed URL", type: "text", placeholder: "https://www.google.com/maps/embed?..." } as any,
   { name: "hours", label: "Hours", type: "text", placeholder: "Daily 4PM - 3AM" } as any,
@@ -109,6 +111,7 @@ export function VenueTable({ initialData, initialTotal }: VenueTableProps) {
     name: apiData.name,
     slug: apiData.slug ?? "",
     main_image_url: apiData.main_image_url,
+    logo_url: apiData.logo_url ?? "",
     category: apiData.category,
     address: apiData.address,
     price: apiData.price,
@@ -163,6 +166,7 @@ export function VenueTable({ initialData, initialTotal }: VenueTableProps) {
       address: "",
       price: "",
       main_image_url: "",
+      logo_url: "",
       images: "",
       map_embed_url: "",
       hours: "",
@@ -400,6 +404,22 @@ export function VenueTable({ initialData, initialTotal }: VenueTableProps) {
                                   onBlur={formField.onBlur}
                                   placeholder={field.placeholder}
                                   rows={5}
+                                />
+                              ) : field.name === "logo_url" ? (
+                                <LogoUrlField
+                                  value={formField.value || ""}
+                                  onChange={formField.onChange}
+                                  folder={
+                                    (() => {
+                                      const sl = String(form.watch("slug") || selectedItem?.slug || "")
+                                        .trim()
+                                        .toLowerCase()
+                                        .replace(/[^a-z0-9-]/g, "-")
+                                        .replace(/-+/g, "-")
+                                        .replace(/^-+|-+$/g, "");
+                                      return sl ? "venues/" + sl : "venues";
+                                    })()
+                                  }
                                 />
                               ) : field.name === "images" ? (
                                 <Textarea

@@ -56,6 +56,7 @@ export const venueSchema = z.object({
   name: z.string().min(2, { message: "Venue name must be at least 2 characters." }),
   slug: z.string().optional(),
   main_image_url: z.string().url({ message: "Please enter a valid image URL." }).optional().or(z.literal("")),
+  logo_url: z.string().url({ message: "Please enter a valid logo URL." }).optional().or(z.literal("")).nullable(),
   images: z.string().optional().or(z.literal("")),
   map_embed_url: z.string().optional().or(z.literal("")),
   category: z.string().min(1, { message: "Category is required." }),

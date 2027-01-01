@@ -75,6 +75,7 @@ export async function PUT(
     const keys = [
       "name",
       "main_image_url",
+      "logo_url",
       "map_embed_url",
       "category",
       "address",

@@ -54,6 +54,7 @@ export type Venue = {
   name: string;
   slug?: string;
   main_image_url?: string;
+  logo_url?: string | null;
   images?: string[];
   map_embed_url?: string;
   category?: string;

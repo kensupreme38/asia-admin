@@ -118,6 +118,7 @@ export async function POST(request: NextRequest) {
         name,
         slug,
         main_image_url: main_image_url || null,
+        logo_url: typeof body.logo_url === "string" && body.logo_url.trim() ? body.logo_url.trim() : null,
         images: normalizeImages(images),
         map_embed_url: resolveMapEmbedUrl(map_embed_url, address),
         category: category || "KTV",
