@@ -46,6 +46,16 @@ function normalizeVenueStatus(status: string | undefined): "active" | "inactive"
   return "active";
 }
 
+const I18N_DESC_LOCALES = [
+  { code: "vi", label: "VI" },
+  { code: "zh", label: "ZH" },
+  { code: "ko", label: "KO" },
+  { code: "ja", label: "JA" },
+  { code: "th", label: "TH" },
+  { code: "id", label: "ID" },
+  { code: "ru", label: "RU" },
+] as const;
+
 const venueFormFields: FormFieldConfig<Venue>[] = [
   { name: "name", label: "Venue Name", type: "text", placeholder: "Royal KTV" },
   {
@@ -66,9 +76,15 @@ const venueFormFields: FormFieldConfig<Venue>[] = [
   { name: "hours", label: "Hours", type: "text", placeholder: "Daily 4PM - 3AM" } as any,
   {
     name: "description",
-    label: "Description",
+    label: "Description (English)",
     type: "text",
     placeholder: "Markdown: **bold**, lists, links. Use Preview to check.",
+  } as any,
+  {
+    name: "description_i18n",
+    label: "Localized Descriptions (VI / ZH / KO / JA / TH / ID / RU)",
+    type: "text",
+    placeholder: "Optional Markdown translation for the selected language.",
   } as any,
   { name: "status", label: "Status", type: "text", placeholder: "" },
 ] as any;
@@ -97,6 +113,7 @@ export function VenueTable({ initialData, initialTotal }: VenueTableProps) {
   const [isLoading, setIsLoading] = React.useState(false);
   const [isFetching, setIsFetching] = React.useState(false);
   const [currentPage, setCurrentPage] = React.useState(1);
+  const [activeDescLocale, setActiveDescLocale] = React.useState<string>("vi");
   const itemsPerPage = 10;
 
   const formSchema = getSchema("Venue");
@@ -120,6 +137,7 @@ export function VenueTable({ initialData, initialTotal }: VenueTableProps) {
     phone: apiData.phone,
     hours: apiData.hours,
     description: apiData.description,
+    description_i18n: apiData.description_i18n && typeof apiData.description_i18n === "object" ? apiData.description_i18n : {},
     images: Array.isArray(apiData.images) ? apiData.images : [],
     map_embed_url: apiData.map_embed_url,
     status: apiData.status,
@@ -171,6 +189,7 @@ export function VenueTable({ initialData, initialTotal }: VenueTableProps) {
       map_embed_url: "",
       hours: "",
       description: "",
+      description_i18n: {},
       status: "active",
     });
     setDialogOpen(true);
@@ -299,7 +318,7 @@ export function VenueTable({ initialData, initialTotal }: VenueTableProps) {
                           return (
                           <FormItem
                             className={
-                              field.name === "description" || field.name === "images"
+                              field.name === "description" || field.name === "description_i18n" || field.name === "images"
                                 ? "md:col-span-2"
                                 : ""
                             }
@@ -405,6 +424,40 @@ export function VenueTable({ initialData, initialTotal }: VenueTableProps) {
                                   placeholder={field.placeholder}
                                   rows={5}
                                 />
+                              ) : field.name === "description_i18n" ? (
+                                <div className="space-y-2">
+                                  <div className="flex flex-wrap gap-1">
+                                    {I18N_DESC_LOCALES.map((loc) => {
+                                      const map = (formField.value && typeof formField.value === "object" ? formField.value : {}) as Record<string, string>;
+                                      const hasText = Boolean(map[loc.code]?.trim());
+                                      const active = activeDescLocale === loc.code;
+                                      return (
+                                        <Button
+                                          key={loc.code}
+                                          type="button"
+                                          size="sm"
+                                          variant={active ? "default" : "outline"}
+                                          onClick={() => setActiveDescLocale(loc.code)}
+                                          className="h-7 px-2 text-xs"
+                                        >
+                                          {loc.label}{hasText ? " ✓" : ""}
+                                        </Button>
+                                      );
+                                    })}
+                                  </div>
+                                  <Textarea
+                                    value={((formField.value && typeof formField.value === "object" ? formField.value : {}) as Record<string, string>)[activeDescLocale] || ""}
+                                    onChange={(e) => {
+                                      const prev = (formField.value && typeof formField.value === "object" ? formField.value : {}) as Record<string, string>;
+                                      const next = { ...prev };
+                                      if (e.target.value.trim()) next[activeDescLocale] = e.target.value;
+                                      else delete next[activeDescLocale];
+                                      formField.onChange(next);
+                                    }}
+                                    placeholder={"Markdown description (" + activeDescLocale.toUpperCase() + ")..."}
+                                    rows={5}
+                                  />
+                                </div>
                               ) : field.name === "logo_url" ? (
                                 <LogoUrlField
                                   value={formField.value || ""}

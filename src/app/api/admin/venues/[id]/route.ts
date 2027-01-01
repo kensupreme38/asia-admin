@@ -85,6 +85,7 @@ export async function PUT(
       "phone",
       "hours",
       "description",
+      "description_i18n",
       "status",
     ];
 
@@ -93,6 +94,14 @@ export async function PUT(
 
       if (key === "map_embed_url") {
         updateData.map_embed_url = resolveMapEmbedUrl(body.map_embed_url, body.address);
+        return;
+      }
+
+      if (key === "description_i18n") {
+        updateData.description_i18n =
+          body.description_i18n && typeof body.description_i18n === "object" && !Array.isArray(body.description_i18n)
+            ? body.description_i18n
+            : {};
         return;
       }
 

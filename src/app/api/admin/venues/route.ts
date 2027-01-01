@@ -129,6 +129,7 @@ export async function POST(request: NextRequest) {
         phone: phone || null,
         hours: hours || null,
         description: description || null,
+        description_i18n: body.description_i18n && typeof body.description_i18n === "object" ? body.description_i18n : {},
         status: status || "active",
       })
       .select()

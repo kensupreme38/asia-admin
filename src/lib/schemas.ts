@@ -68,6 +68,7 @@ export const venueSchema = z.object({
   phone: z.string().optional().or(z.literal("")),
   hours: z.string().optional().or(z.literal("")),
   description: z.string().optional().or(z.literal("")),
+  description_i18n: z.record(z.string(), z.string()).optional().nullable(),
   status: z.enum(["active", "inactive", "draft"]).optional(),
 });
 

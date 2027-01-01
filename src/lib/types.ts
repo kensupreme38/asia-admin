@@ -66,6 +66,7 @@ export type Venue = {
   phone?: string;
   hours?: string;
   description?: string;
+  description_i18n?: Record<string, string> | null;
   status?: string;
   created_at?: string;
   updated_at?: string;
