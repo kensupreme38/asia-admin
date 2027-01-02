@@ -13,7 +13,7 @@ export async function GET(
 
   // Check Cloudflare Edge Cache API
   const cache = (typeof caches !== "undefined" ? (caches as unknown as { default?: Cache }).default : undefined);
-  const cacheKey = new Request(`https://asianightlife-media.cache/${encodeURI(key)}`, { method: "GET" });
+  const cacheKey = new Request(`https://asianightlife-media-r2.cache/${encodeURI(key)}`, { method: "GET" });
   if (cache) {
     const cached = await cache.match(cacheKey);
     if (cached) return cached;

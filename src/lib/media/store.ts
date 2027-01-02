@@ -57,7 +57,12 @@ export async function getMediaObject(key: string): Promise<MediaObject | null> {
   const backend = (cfEnv.MEDIA_BACKEND || "d1").toLowerCase();
 
   if (backend === "r2" && cfEnv.ANL_MEDIA_R2) {
-    const obj = await cfEnv.ANL_MEDIA_R2.get(key);
+    let obj = await cfEnv.ANL_MEDIA_R2.get(key);
+    if (!obj) {
+      // Admin uploads have no pre-generated __w640/__w1080 variants: serve the original instead.
+      const origKey = key.replace(/^__w(?:640|1080)\//, "");
+      if (origKey !== key) obj = await cfEnv.ANL_MEDIA_R2.get(origKey);
+    }
     if (obj) {
       return {
         body: obj.body,
