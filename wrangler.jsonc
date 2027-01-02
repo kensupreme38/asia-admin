@@ -1,0 +1,40 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "asia-admin-staging",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2027-01-02",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "workers_dev": true,
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "anl-db",
+      "database_id": "9fcfa78c-01b1-4704-b116-1b0db2de2cad"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "ANL_MEDIA_KV",
+      "id": "2d5e88b6668b4cfdb02035fa3de9392a"
+    }
+  ],
+  "services": [
+    {
+      "binding": "MEDIA_SERVICE",
+      "service": "anl-media"
+    }
+  ],
+  "vars": {
+    "STAGING_NOINDEX": "true",
+    "MEDIA_BACKEND": "d1",
+    "PUBLIC_WEB_URL": "https://asianightlife-staging.kensupreme38.workers.dev",
+    "REVALIDATE_SECRET": "anl_reval_a292be199c4842209923156bf0213c77"
+  }
+}
