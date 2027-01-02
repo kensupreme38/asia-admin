@@ -140,6 +140,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Failed to create venue" }, { status: 500 });
     }
 
+    await triggerWebRevalidate(data?.slug);
     return NextResponse.json(data, { status: 201 });
   } catch (error: any) {
     if (error.message === "Unauthorized") {

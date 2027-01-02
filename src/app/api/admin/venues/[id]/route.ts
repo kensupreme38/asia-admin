@@ -126,6 +126,7 @@ export async function PUT(
       return NextResponse.json({ error: "Failed to update venue" }, { status: 500 });
     }
 
+    await triggerWebRevalidate(data?.slug || currentVenue.slug);
     return NextResponse.json(data);
   } catch (error: any) {
     if (error.message === "Unauthorized") {
@@ -150,6 +151,7 @@ export async function DELETE(
       return NextResponse.json({ error: "Failed to delete venue" }, { status: 500 });
     }
 
+    await triggerWebRevalidate();
     return NextResponse.json({ success: true, deletedId: id });
   } catch (error: any) {
     if (error.message === "Unauthorized") {
