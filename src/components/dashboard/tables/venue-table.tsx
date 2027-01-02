@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { MarkdownDescriptionField } from "@/components/dashboard/markdown-description-field";
 import { LogoUrlField } from "@/components/dashboard/logo-url-field";
+import { ImageUploadButton } from "@/components/dashboard/image-upload-button";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
@@ -474,13 +475,60 @@ export function VenueTable({ initialData, initialTotal }: VenueTableProps) {
                                     })()
                                   }
                                 />
+                              ) : field.name === "main_image_url" ? (
+                                <div className="space-y-2">
+                                  <div className="flex gap-2">
+                                    <Input {...formField} type="text" placeholder={field.placeholder} value={formField.value || ""} className="flex-1" />
+                                    <ImageUploadButton
+                                      folder={(() => {
+                                      const sl = String(form.watch("slug") || selectedItem?.slug || "")
+                                        .trim()
+                                        .toLowerCase()
+                                        .replace(/[^a-z0-9-]/g, "-")
+                                        .replace(/-+/g, "-")
+                                        .replace(/^-+|-+$/g, "");
+                                      return sl ? "venues/" + sl : "venues";
+                                    })()}
+                                      prefix="cover"
+                                      label="Upload"
+                                      onUploaded={(urls) => formField.onChange(urls[0])}
+                                    />
+                                  </div>
+                                  {formField.value ? (
+                                    // eslint-disable-next-line @next/next/no-img-element
+                                    <img src={String(formField.value)} alt="Cover preview" className="h-20 w-32 rounded-md border object-cover" />
+                                  ) : null}
+                                </div>
                               ) : field.name === "images" ? (
-                                <Textarea
-                                  value={formField.value || ""}
-                                  onChange={formField.onChange}
-                                  placeholder={field.placeholder}
-                                  rows={6}
-                                />
+                                <div className="space-y-2">
+                                  <div className="flex items-center gap-2">
+                                    <ImageUploadButton
+                                      folder={(() => {
+                                      const sl = String(form.watch("slug") || selectedItem?.slug || "")
+                                        .trim()
+                                        .toLowerCase()
+                                        .replace(/[^a-z0-9-]/g, "-")
+                                        .replace(/-+/g, "-")
+                                        .replace(/^-+|-+$/g, "");
+                                      return sl ? "venues/" + sl : "venues";
+                                    })()}
+                                      prefix="gallery"
+                                      label="Upload images"
+                                      multiple
+                                      onUploaded={(urls) => {
+                                        const prev = String(formField.value || "").trim();
+                                        formField.onChange([prev, ...urls].filter(Boolean).join("\n"));
+                                      }}
+                                    />
+                                    <span className="text-xs text-muted-foreground">Uploaded images are appended below (one URL per line).</span>
+                                  </div>
+                                  <Textarea
+                                    value={formField.value || ""}
+                                    onChange={formField.onChange}
+                                    placeholder={field.placeholder}
+                                    rows={6}
+                                  />
+                                </div>
                               ) : (
                                 <Input {...formField} type={field.type} placeholder={field.placeholder} value={formField.value || ""} />
                               )}

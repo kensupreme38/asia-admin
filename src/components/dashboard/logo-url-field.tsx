@@ -5,6 +5,7 @@ import { Loader2, Upload, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { uploadImageWithVariants } from "@/lib/media/client-image-variants";
 
 interface LogoUrlFieldProps {
   value: string;
@@ -32,19 +33,13 @@ export function LogoUrlField({ value, onChange, folder = "venues", placeholder =
       toast({ title: "Invalid file", description: "Please select an image file.", variant: "destructive" });
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      toast({ title: "File too large", description: "Maximum size is 5MB.", variant: "destructive" });
+    if (file.size > 25 * 1024 * 1024) {
+      toast({ title: "File too large", description: "Maximum size is 25MB.", variant: "destructive" });
       return;
     }
     setUploading(true);
     try {
-      const fd = new FormData();
-      fd.append("file", file);
-      fd.append("folder", folder);
-      fd.append("prefix", "logo");
-      const res = await fetch("/api/admin/media/upload", { method: "POST", body: fd });
-      const result = await res.json();
-      if (!res.ok) throw new Error(result.error || "Upload failed");
+      const result = await uploadImageWithVariants(file, { folder, prefix: "logo" });
       onChange(result.url);
       toast({ title: "Uploaded", description: "Logo uploaded. Click Save Venue to apply." });
     } catch (error: unknown) {
